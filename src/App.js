@@ -1,25 +1,32 @@
-import logo from './logo.svg';
-import './App.css';
+// src/App.jsx
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import Login      from './pages/Login';
+import Dashboard  from './pages/Dashboard';
+import Students   from './pages/Students';
+import Subjects   from './pages/Subjects';
+import EnterMarks from './pages/EnterMarks';
+import Results    from './pages/Results';
 
-function App() {
+export default function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard"   element={<Dashboard />} />
+            <Route element={<ProtectedRoute roles={['teacher','admin']} />}>
+              <Route path="/students"   element={<Students />} /> 
+              <Route path="/subjects"   element={<Subjects />} />
+              <Route path="/marks"      element={<EnterMarks />} />
+            </Route>
+            <Route path="/results"    element={<Results />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/login" />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
-
-export default App;
